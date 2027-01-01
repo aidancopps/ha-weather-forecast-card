@@ -213,6 +213,10 @@ export const toDate = (datetime: string | Date): Date => {
   return typeof datetime === "string" ? new Date(datetime) : datetime;
 };
 
+// suncalc 1 returns an Invalid Date for an event that doesn't occur, suncalc 2 null.
+const validDateOrNull = (date: Date | null): Date | null =>
+  date && !Number.isNaN(date.getTime()) ? date : null;
+
 export const getSuntimesInfo = (
   hass: HomeAssistant | undefined,
   datetime: string | Date
@@ -225,11 +229,16 @@ export const getSuntimesInfo = (
   const date = toDate(datetime);
   const times = SunCalc.getTimes(date, latitude, longitude);
 
-  return {
-    sunrise: times.sunrise,
-    sunset: times.sunset,
-    isNightTime: date < times.sunrise || date > times.sunset,
-  };
+  const sunrise = validDateOrNull(times.sunrise);
+  const sunset = validDateOrNull(times.sunset);
+
+  // Without both events, go by whether the sun is above the horizon.
+  const isNightTime =
+    sunrise && sunset
+      ? date < sunrise || date > sunset
+      : SunCalc.getPosition(date, latitude, longitude).altitude < 0;
+
+  return { sunrise, sunset, isNightTime };
 };
 
 export interface MoonPhaseInfo {

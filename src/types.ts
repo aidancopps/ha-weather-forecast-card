@@ -189,7 +189,8 @@ export type ExtendedHomeAssistant = HomeAssistant & {
 };
 
 export type SuntimesInfo = {
-  sunrise: Date;
-  sunset: Date;
+  /** Null on days without a sunrise or sunset (midnight sun, polar night). */
+  sunrise: Date | null;
+  sunset: Date | null;
   isNightTime: boolean;
 };

@@ -156,10 +156,10 @@ export class WfcForecastHeaderItems extends LitElement {
         );
       };
 
-      if (isEventInWindow(sunrise)) {
+      if (sunrise && isEventInWindow(sunrise)) {
         className = "wfc-sunrise";
         displayDate = sunrise;
-      } else if (isEventInWindow(sunset)) {
+      } else if (sunset && isEventInWindow(sunset)) {
         className = "wfc-sunset";
         displayDate = sunset;
       }
