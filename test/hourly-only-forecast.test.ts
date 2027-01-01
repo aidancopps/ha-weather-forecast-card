@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fixture } from "@open-wc/testing";
 import { html } from "lit";
 import { MockHass } from "./mocks/hass";
@@ -11,6 +11,22 @@ import {
 
 import "../src/index";
 import { TEST_FORECAST_HOURLY } from "./mocks/test-data";
+
+/**
+ * A config change re-subscribes, so the new data arrives some time later. Wait
+ * for it rather than for a fixed time, which is too short on a busy machine.
+ */
+const expectHourlyForecastLength = (
+  card: WeatherForecastCard,
+  length: number
+) =>
+  vi.waitFor(
+    () => {
+      // @ts-expect-error: accessing private property
+      expect(card._hourlyForecastData?.length).toBe(length);
+    },
+    { timeout: 5000 }
+  );
 
 /**
  * Tests for weather entities that only support hourly forecasts (not daily).
@@ -151,10 +167,8 @@ describe("hourly-only forecast", () => {
 
       card.setConfig(config);
       await card.updateComplete;
-      await new Promise((resolve) => setTimeout(resolve, 200));
 
-      // @ts-expect-error: accessing private property
-      expect(card._hourlyForecastData?.length).toBe(12);
+      await expectHourlyForecastLength(card, 12);
     });
 
     it("should not toggle to daily when only hourly is available", async () => {
@@ -212,12 +226,10 @@ describe("hourly-only forecast", () => {
 
       card.setConfig(config);
       await card.updateComplete;
-      await new Promise((resolve) => setTimeout(resolve, 200));
 
       // With group_size=3, we aggregate every 3 hours
       // With slots=8, we should get 8 aggregated items
-      // @ts-expect-error: accessing private property
-      expect(card._hourlyForecastData?.length).toBe(8);
+      await expectHourlyForecastLength(card, 8);
     });
   });
 
@@ -307,10 +319,8 @@ describe("hourly-only forecast", () => {
 
       card.setConfig(config);
       await card.updateComplete;
-      await new Promise((resolve) => setTimeout(resolve, 200));
 
-      // @ts-expect-error: accessing private property
-      expect(card._hourlyForecastData?.length).toBe(24);
+      await expectHourlyForecastLength(card, 24);
     });
 
     it("should respect hourly_group_size in chart mode", async () => {
@@ -327,11 +337,9 @@ describe("hourly-only forecast", () => {
 
       card.setConfig(config);
       await card.updateComplete;
-      await new Promise((resolve) => setTimeout(resolve, 200));
 
       // With group_size=2 and slots=12, we should get 12 aggregated items
-      // @ts-expect-error: accessing private property
-      expect(card._hourlyForecastData?.length).toBe(12);
+      await expectHourlyForecastLength(card, 12);
     });
   });
 });

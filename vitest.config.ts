@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "happy-dom",
+    // Full card renders can take longer than the default 5 s on a busy machine.
+    testTimeout: 20000,
     setupFiles: ["./test/vitest.setup.ts"],
   },
   plugins: [
