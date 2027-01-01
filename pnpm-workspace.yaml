@@ -10,3 +10,7 @@ allowBuilds:
   esbuild: false
   lmdb: false
   msgpackr-extract: false
+
+# @lezer/lr 1.4.14 breaks the Parcel build ("Undefined dialect json specified")
+overrides:
+  "@lezer/lr": 1.4.10
