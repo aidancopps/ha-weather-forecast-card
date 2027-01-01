@@ -1,3 +1,4 @@
+# Manual release workflow
 name: Release
 
 on:
