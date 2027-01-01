@@ -36,8 +36,8 @@ importers:
         specifier: 7.0.0
         version: 7.0.0
       suncalc:
-        specifier: 1.9.0
-        version: 1.9.0
+        specifier: 2.1.4
+        version: 2.1.4
     devDependencies:
       '@eslint/js':
         specifier: 10.0.1
@@ -2460,8 +2460,8 @@ packages:
     resolution: {integrity: sha512-BrpvfNAE3dcvq7ll3xVumzjKjZQ5tI1sEUIKr3Uoks0XUl45St3FlatVqef9prk4jRDzhW6WZg+3bk93y6pLjA==}
     engines: {node: '>=6'}
 
-  suncalc@1.9.0:
-    resolution: {integrity: sha512-vMJ8Byp1uIPoj+wb9c1AdK4jpkSKVAywgHX0lqY7zt6+EWRRC3Z+0Ucfjy/0yxTVO1hwwchZe4uoFNqrIC24+A==}
+  suncalc@2.1.4:
+    resolution: {integrity: sha512-V7oSdbSezigEpbqnNWKujDlZaE/QA/0w5IbP/vXX+eIF+EtiE8e9BkSapsOFZc84jJkI3QlklYTWtMqzj9tZQg==}
 
   superstruct@0.15.5:
     resolution: {integrity: sha512-4AOeU+P5UuE/4nOUkmcQdW5y7i9ndt1cQd/3iUe+LTz3RxESf/W/5lg4B74HbDMMv8PHnPnGCQFH45kBcrQYoQ==}
@@ -5295,7 +5295,7 @@ snapshots:
 
   strip-final-newline@2.0.0: {}
 
-  suncalc@1.9.0: {}
+  suncalc@2.1.4: {}
 
   superstruct@0.15.5: {}
 
