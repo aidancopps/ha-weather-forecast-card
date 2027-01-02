@@ -121,6 +121,8 @@ export interface WeatherForecastCardCurrentConfig {
   secondary_info_attribute?: CurrentWeatherAttributes | CurrentWeatherAttributeConfig;
   temperature_entity?: string;
   attributes_layout?: CurrentWeatherAttributesLayout;
+  description_entity?: string;
+  uv_protection_entity?: string;
 }
 
 export interface WeatherForecastCardForecastActionConfig {
@@ -142,6 +144,7 @@ export interface WeatherForecastCardConfig {
   icons_path?: string;
   show_condition_effects?: boolean | WeatherEffect[];
   show_moon_phase?: boolean;
+  warnings_entity?: string;
   current?: WeatherForecastCardCurrentConfig;
   forecast?: WeatherForecastCardForecastConfig;
   forecast_action?: WeatherForecastCardForecastActionConfig;

@@ -311,9 +311,9 @@ const entityOf = (item: unknown): string | undefined => {
 };
 
 /**
- * Collects the entity ids the current-weather section reads from `hass.states`
- * beyond the primary weather entity: the temperature sensor, the secondary info
- * entity and any custom entities used in `show_attributes`. Used to keep the
+ * Collects the entity ids the card reads from `hass.states` beyond the primary
+ * weather entity: the warnings, temperature, description and UV
+ * sensors, the secondary info entity and any custom entities in `show_attributes`. Used to keep the
  * card reactive to those sensors (see `shouldUpdate`); the primary `entity` is
  * intentionally excluded because `hasConfigOrEntityChanged` already tracks it.
  */
@@ -321,22 +321,30 @@ export const getReferencedCurrentEntities = (
   config: WeatherForecastCardConfig
 ): string[] => {
   const current = config.current;
-  if (!current) {
-    return [];
-  }
-
   const ids = new Set<string>();
 
-  if (current.temperature_entity) {
+  if (config.warnings_entity) {
+    ids.add(config.warnings_entity);
+  }
+
+  if (current?.temperature_entity) {
     ids.add(current.temperature_entity);
   }
 
-  const secondaryEntity = entityOf(current.secondary_info_attribute);
+  if (current?.description_entity) {
+    ids.add(current.description_entity);
+  }
+
+  if (current?.uv_protection_entity) {
+    ids.add(current.uv_protection_entity);
+  }
+
+  const secondaryEntity = entityOf(current?.secondary_info_attribute);
   if (secondaryEntity) {
     ids.add(secondaryEntity);
   }
 
-  const showAttr = current.show_attributes;
+  const showAttr = current?.show_attributes;
   if (Array.isArray(showAttr)) {
     for (const item of showAttr) {
       const entity = entityOf(item);

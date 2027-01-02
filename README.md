@@ -81,6 +81,7 @@ resources:
 | `icons_path`             | `string`          | optional     | Path to custom icons. For example, `/local/img/my-custom-weather-icons`. See [Custom Weather Icons](#custom-weather-icons) for more details.                                      |
 | `show_condition_effects` | `boolean`/`array` | optional     | Enable animated weather condition effects. Set to `true` for all conditions or provide an array of specific effects. See [Weather Condition Effects](#weather-condition-effects). |
 | `show_moon_phase`        | `boolean`         | `true`       | When the `moon` effect is shown, shades the moon to match the current lunar phase based on your Home Assistant location. Set to `false` to always show a full moon.               |
+| `warnings_entity`        | `string`          | optional     | Sensor with active weather warnings to show as banners at the top of the card. See [Weather Warnings](#weather-warnings). |
 | `current`                | `object`          | optional     | Current weather configuration options. See [Current Object](#current-object).                                                                                                     |
 | `forecast`               | `object`          | optional     | Forecast configuration options. See [Forecast Object](#forecast-object).                                                                                                          |
 | `forecast_action`        | `object`          | optional     | Actions for the forecast area. See [Forecast Actions](#forecast-actions).                                                                                                         |
@@ -119,6 +120,8 @@ The `current` object controls the display of current weather information and att
 | Name                       | Type                       | Default  | Description                                                                                                                                                                                                                                                                                                                                                |
 | :------------------------- | :------------------------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `temperature_entity`       | `string`                   | optional | Bring your own temperature entity to override the temperature from the main weather `entity`. **Note:** The root level `temperature_entity` is deprecated but still supported and will be migrated automatically when editing the card using the card editor.                                                                                              |
+| `description_entity`       | `string`                   | optional | Entity whose state is a written forecast. Its full text is shown below the current conditions, without an icon or label. |
+| `uv_protection_entity`     | `string`                   | optional | Entity with `protection_window_start` and `protection_window_end` attributes, as timestamps or text such as `9:55am`. Shows today's sun protection times below the description, or nothing when there are none. |
 | `show_attributes`          | `boolean`/`string`/`array` | optional | Display weather attributes below current conditions. Set to `true` to show all available attributes, `false` to hide all, a single attribute name (e.g., `"humidity"`), or an array of attribute names or objects. Objects can override the value `entity`, `label` and `icon`, or display an arbitrary entity. See [Custom Attributes](#custom-attributes) for advanced configuration.                                                 |
 | `secondary_info_attribute` | `string`/`object`          | optional | Controls which secondary info is displayed below current temperature. Supports all available weather attributes. Can also be an object `{ name?, entity?, icon? }` to source the value from a custom entity (see [Custom Attributes](#custom-attributes); note that `label` is not rendered for secondary info). If not set, or if the given attribute is not available in the weather entity, it will default to temperature extrema (high/low) if available, if not available then `precipitation` and if precipitation isn't available then `humidity`. |
 | `temperature_precision`    | `number`                   | optional | Number of decimal places to display for temperature values (0-2). Applies to current temperature, high/low temperatures, and temperature-related attributes like dew point and apparent temperature.                                                                                                                                                       |
@@ -304,6 +307,38 @@ current:
 forecast:
   mode: chart
   extra_attribute: wind_direction
+```
+
+## Weather Warnings
+
+Set `warnings_entity` to show active weather warnings at the top of the card. Nothing is shown when there are none. Tap a warning to read its full text.
+
+The entity needs an `active_warnings` attribute with a list of warnings. Only `name` is required:
+
+```yaml
+active_warnings:
+  - name: Heavy Rain Warning - Orange
+    threat_period: 5hrs from 8pm Sat, 2 Jan - 1am Sun, 3 Jan
+    text: Heavy rain is currently easing...
+```
+
+Warnings are orange, unless the name contains "Watch" (yellow) or "Red" (red).
+
+For example, with the MetService New Zealand integration:
+
+```yaml
+type: custom:weather-forecast-card
+entity: weather.metservice_forecast
+warnings_entity: sensor.metservice_warning_details
+current:
+  description_entity: sensor.metservice_weather_description
+  uv_protection_entity: sensor.metservice_uv_index
+  attributes_layout: compact
+  show_attributes:
+    - name: apparent_temperature
+      entity: sensor.metservice_temperature_feels_like
+    - name: wind_gust_speed
+      entity: sensor.metservice_wind_gust
 ```
 
 ## Weather Condition Effects
