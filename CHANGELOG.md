@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.6.0 (2027-01-02)
+
+### Features
+
+- Support high and low temperature entities in current weather
+  ([`439422c`](https://github.com/aidancopps/ha-weather-forecast-card/commit/439422ce0d6954b2864bdc61c1f7043e10ceb279))
+
+
 ## v1.5.0 (2027-01-02)
 
 ### Features
