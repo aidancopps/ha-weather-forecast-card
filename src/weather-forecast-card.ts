@@ -46,6 +46,7 @@ import {
   ForecastAttribute,
   aggregateHourlyForecastData,
 } from "./data/weather";
+import { getActiveWarnings } from "./data/warnings";
 import {
   ExtendedHomeAssistant,
   ForecastSubscription,
@@ -56,6 +57,7 @@ import {
 import "./components/wfc-forecast-chart";
 import "./components/wfc-forecast-simple";
 import "./components/wfc-current-weather";
+import "./components/wfc-weather-warnings";
 import "./components/animation/wfc-animation-provider";
 
 const DEFAULT_CONFIG: Partial<WeatherForecastCardConfig> = {
@@ -237,6 +239,16 @@ export class WeatherForecastCard extends LitElement {
       if (this.config?.current?.show_attributes) {
         rows += 1;
       }
+
+      // A forecast description is typically a few lines of text.
+      if (this.config?.current?.description_entity) {
+        rows += 1;
+      }
+    }
+
+    // Warnings come and go, so always reserve the height of one banner.
+    if (this.config?.warnings_entity) {
+      rows += 1;
     }
 
     if (showForecast) {
@@ -368,6 +380,14 @@ export class WeatherForecastCard extends LitElement {
             ></wfc-animation-provider>`
           : nothing}
         <div class="wfc-container">
+          ${this.config.warnings_entity &&
+          getActiveWarnings(this.hass.states[this.config.warnings_entity])
+            .length > 0
+            ? html`<wfc-weather-warnings
+                .hass=${this.hass}
+                .entity=${this.config.warnings_entity}
+              ></wfc-weather-warnings>`
+            : nothing}
           ${this.config.show_current
             ? html`<div
                 class="wfc-current-weather-container"

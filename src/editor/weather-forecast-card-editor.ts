@@ -44,7 +44,7 @@ const ATTRIBUTE_DEVICE_CLASS_MAP: Record<
 };
 
 type HaFormSelector =
-  | { entity: { domain?: string; device_class?: string | string[] } }
+  | { entity: { domain?: string | string[]; device_class?: string | string[] } }
   | { boolean: {} }
   | { text: {} }
   | { icon: {} }
@@ -241,6 +241,11 @@ export class WeatherForecastCardEditor
         default: true,
         optional: true,
       },
+      {
+        name: "warnings_entity",
+        selector: { entity: { domain: "sensor" } },
+        optional: true,
+      },
     ] as const;
 
   private _currentWeatherSchema = (localize: LocalizeFunc): HaFormSchema[] =>
@@ -250,6 +255,16 @@ export class WeatherForecastCardEditor
         selector: {
           entity: { domain: "sensor", device_class: "temperature" },
         },
+        optional: true,
+      },
+      {
+        name: "current.description_entity",
+        selector: { entity: { domain: ["sensor", "input_text"] } },
+        optional: true,
+      },
+      {
+        name: "current.uv_protection_entity",
+        selector: { entity: { domain: "sensor" } },
         optional: true,
       },
       {
@@ -881,6 +896,12 @@ export class WeatherForecastCardEditor
         return "Show condition effects";
       case "show_moon_phase":
         return "Show moon phase";
+      case "warnings_entity":
+        return "Weather warnings entity";
+      case "current.description_entity":
+        return "Forecast description entity";
+      case "current.uv_protection_entity":
+        return "UV protection times entity";
       case "attribute_entities":
         return `${
           this.hass!.localize(
@@ -940,6 +961,12 @@ export class WeatherForecastCardEditor
         return "Select which weather conditions initiate visual effects and animations on the card.";
       case "show_moon_phase":
         return "Shades the night-time moon to match the current lunar phase based on your Home Assistant location. Disable to always show a full moon.";
+      case "warnings_entity":
+        return "Shows active weather warnings as banners above the card content. Needs a sensor with an active_warnings attribute.";
+      case "current.description_entity":
+        return "Shows the entity's text below the current conditions, without an icon or label.";
+      case "current.uv_protection_entity":
+        return "Shows today's sun protection times. Needs a sensor with protection_window_start and protection_window_end attributes.";
       case "attribute_entities":
         return "Override weather attribute values with custom sensor entities.";
       default:

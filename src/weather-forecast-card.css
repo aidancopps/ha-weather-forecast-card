@@ -261,6 +261,27 @@ wfc-animation-provider.dark[has-clouds] ~ .wfc-container .wfc-current-secondary-
   filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5));
 }
 
+.wfc-current-description {
+  font-size: var(--ha-font-size-m, 14px);
+  line-height: var(--ha-line-height-normal, 1.5);
+  color: var(--primary-text-color, #212121);
+  overflow-wrap: anywhere;
+}
+
+.wfc-current-uv-protection {
+  display: flex;
+  align-items: center;
+  gap: var(--ha-space-2, 8px);
+  font-size: var(--ha-font-size-m, 14px);
+  line-height: var(--ha-line-height-condensed);
+  color: var(--primary-text-color, #212121);
+}
+
+.wfc-current-uv-protection ha-icon {
+  flex: none;
+  color: var(--warning-color, #ffa600);
+}
+
 .wfc-current-attributes {
   display: flex;
   flex-direction: column;

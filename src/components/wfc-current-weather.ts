@@ -26,6 +26,8 @@ import {
   WeatherEntity,
 } from "../data/weather";
 
+import { getUvProtectionWindow } from "../data/uv-protection";
+
 import "./wfc-weather-condition-icon-provider";
 import "./wfc-current-weather-attributes";
 
@@ -80,6 +82,8 @@ export class WfcCurrentWeather extends LitElement {
     const secondaryInfo = this.getSecondaryWeatherAttribute();
     const isNightTime = this.isNightTime();
     const attributes = this.getConfiguredAttributes();
+    const description = this.getDescription();
+    const uvProtection = this.getUvProtection();
     const name = computeEntityName(
       this.hass,
       this.weatherEntity,
@@ -152,6 +156,15 @@ export class WfcCurrentWeather extends LitElement {
               : nothing}
           </div>
         </div>
+        ${description
+          ? html`<div class="wfc-current-description">${description}</div>`
+          : nothing}
+        ${uvProtection
+          ? html`<div class="wfc-current-uv-protection">
+              <ha-icon icon="mdi:weather-sunny-alert"></ha-icon>
+              <span>Sun protection ${uvProtection}</span>
+            </div>`
+          : nothing}
         ${attributes.length > 0
           ? html`<wfc-current-weather-attributes
               .hass=${this.hass}
@@ -170,6 +183,21 @@ export class WfcCurrentWeather extends LitElement {
     return this.config.forecast?.show_sun_times && suntimesInfo
       ? suntimesInfo.isNightTime
       : false;
+  }
+
+  private getDescription(): string | undefined {
+    const entityId = this.config.current?.description_entity;
+    const state = entityId ? this.hass.states[entityId]?.state : undefined;
+
+    return state === "unavailable" || state === "unknown" ? undefined : state;
+  }
+
+  private getUvProtection(): string | undefined {
+    const entityId = this.config.current?.uv_protection_entity;
+
+    return entityId
+      ? getUvProtectionWindow(this.hass, this.hass.states[entityId])
+      : undefined;
   }
 
   private getConfiguredAttributes(): NormalizedAttributeConfig[] {
