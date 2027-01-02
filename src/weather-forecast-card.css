@@ -288,14 +288,20 @@ wfc-animation-provider.dark[has-clouds] ~ .wfc-container .wfc-current-secondary-
 
 .wfc-current-attribute-value,
 .wfc-current-attribute-name {
-  overflow: hidden;
-  white-space: nowrap;
+  white-space: normal;
 }
 
+/* Long values (e.g. a forecast description) wrap to show all of their text. */
+.wfc-current-attribute-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Takes the free space, but never gets narrower than its longest word. */
 .wfc-current-attribute-name {
-  text-overflow: ellipsis;
   padding-left: var(--ha-space-4, 16px);
-  flex: 1;
+  width: min-content;
+  flex: 1 0 auto;
 }
 
 .wfc-current-attributes.wfc-compact {
@@ -320,6 +326,8 @@ wfc-animation-provider.dark[has-clouds] ~ .wfc-container .wfc-current-secondary-
 .wfc-current-attributes.wfc-compact .wfc-current-attribute-value {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
 
