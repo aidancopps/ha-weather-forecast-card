@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.4.0 (2027-01-02)
+
+### Features
+
+- Show weather warnings, forecast description and UV protection times
+  ([`c38f948`](https://github.com/aidancopps/ha-weather-forecast-card/commit/c38f9486eea00f7553ba0ed3642e6ea73a24b3cd))
+
+
 ## v1.3.0 (2027-01-02)
 
 ### Bug Fixes
