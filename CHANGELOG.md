@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.5.0 (2027-01-02)
+
+### Features
+
+- Add large current weather layout and daily/hourly tabs
+  ([`4092171`](https://github.com/aidancopps/ha-weather-forecast-card/commit/40921717f14d192bc2032ec226a0e2d8aa231fb7))
+
+
 ## v1.4.0 (2027-01-02)
 
 ### Features
