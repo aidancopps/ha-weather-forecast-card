@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { fixture, waitUntil } from "@open-wc/testing";
 import { html } from "lit";
 import { MockHass } from "./mocks/hass";
@@ -8,12 +8,21 @@ import { getActiveWarnings } from "../src/data/warnings";
 
 import "../src/index";
 
+// MockHass delivers forecasts after 100 ms. Let the last ones arrive before the
+// DOM is torn down, otherwise the card renders without a document.
+afterAll(() => new Promise((resolve) => setTimeout(resolve, 150)));
+
 const createCard = async (config: Partial<WeatherForecastCardConfig>) => {
   const hass = new MockHass().getHass() as ExtendedHomeAssistant;
   hass.states["sensor.feels"] = {
     ...hass.states["sensor.temperature_outdoor"]!,
     entity_id: "sensor.feels",
     state: "12.0",
+  };
+  hass.states["sensor.high"] = {
+    ...hass.states["sensor.feels"]!,
+    entity_id: "sensor.high",
+    state: "20.0",
   };
   hass.states["weather.demo"] = {
     ...hass.states["weather.demo"]!,
@@ -69,6 +78,29 @@ describe("large layout", () => {
     expect(card.shadowRoot!.querySelector(".wfc-large")).toBeNull();
     expect(text(card, ".wfc-current-temperature")).toBe("13°C");
     expect(text(card, ".wfc-current-feels-like")).toBeUndefined();
+  });
+});
+
+describe("high and low entities", () => {
+  const secondary = async (low: string) =>
+    text(
+      await createCard({
+        show_forecast: false,
+        current: {
+          temperature_precision: 0,
+          high_temperature_entity: "sensor.high",
+          low_temperature_entity: low,
+        },
+      }),
+      ".wfc-current-secondary-value"
+    );
+
+  it("are shown when the forecast is hidden", async () => {
+    expect(await secondary("sensor.feels")).toBe("20°C/12°C");
+  });
+
+  it("are ignored unless both have a value", async () => {
+    expect(await secondary("sensor.missing")).not.toContain("20°C");
   });
 });
 

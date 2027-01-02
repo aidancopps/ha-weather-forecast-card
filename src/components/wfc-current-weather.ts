@@ -299,10 +299,17 @@ export class WfcCurrentWeather extends LitElement {
 
   private getFeelsLike(): string | undefined {
     const entityId = this.config.current?.feels_like_entity;
-    const value = entityId
-      ? this.hass.states[entityId]?.state
-      : this.weatherEntity.attributes.apparent_temperature;
 
+    return this.formatIfNumeric(
+      entityId
+        ? this.hass.states[entityId]?.state
+        : this.weatherEntity.attributes.apparent_temperature
+    );
+  }
+
+  private formatIfNumeric(
+    value: string | number | undefined
+  ): string | undefined {
     return value != null && Number.isFinite(parseFloat(String(value)))
       ? formatTemperature(
           this.hass,
@@ -437,6 +444,22 @@ export class WfcCurrentWeather extends LitElement {
   }
 
   private getTemperatureExtrema(): TemperatureExtrema | null {
+    const { high_temperature_entity, low_temperature_entity } =
+      this.config.current ?? {};
+
+    if (high_temperature_entity && low_temperature_entity) {
+      const high = this.formatIfNumeric(
+        this.hass.states[high_temperature_entity]?.state
+      );
+      const low = this.formatIfNumeric(
+        this.hass.states[low_temperature_entity]?.state
+      );
+
+      if (high && low) {
+        return { high, low };
+      }
+    }
+
     if (!this.hourlyForecast?.length || !this.dailyForecast?.length) {
       return null;
     }
