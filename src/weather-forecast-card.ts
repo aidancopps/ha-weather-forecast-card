@@ -240,6 +240,11 @@ export class WeatherForecastCard extends LitElement {
         rows += 1;
       }
 
+      // The large layout stacks the temperature, condition and details.
+      if (this.config?.current?.layout === "large") {
+        rows += 1;
+      }
+
       // A forecast description is typically a few lines of text.
       if (this.config?.current?.description_entity) {
         rows += 1;
@@ -252,6 +257,10 @@ export class WeatherForecastCard extends LitElement {
     }
 
     if (showForecast) {
+      if (this.config?.forecast?.show_type_tabs) {
+        rows += 1;
+      }
+
       if (isChart) {
         // Optional settings bar + 130px chart + header/footer labels.
         rows += 3;
@@ -411,6 +420,7 @@ export class WeatherForecastCard extends LitElement {
           ${this.config.show_forecast === false
             ? nothing
             : html`<div class="wfc-forecast-container">
+                ${this.renderForecastTabs()}
                 ${isChartMode
                   ? html`<wfc-forecast-chart
                       @action=${this.onForecastAction}
@@ -438,6 +448,48 @@ export class WeatherForecastCard extends LitElement {
       </ha-card>
     `;
   }
+
+  private renderForecastTabs(): TemplateResult | typeof nothing {
+    if (
+      !this.config?.forecast?.show_type_tabs ||
+      !this._dailyForecastData?.length ||
+      !this._hourlyForecastData?.length
+    ) {
+      return nothing;
+    }
+
+    const isHourly = this._currentForecastType === "hourly";
+    const renderTab = (type: "daily" | "hourly", selected: boolean) => html`
+      <button
+        type="button"
+        role="tab"
+        class="wfc-forecast-tab"
+        aria-selected=${selected}
+        @click=${selected ? nothing : this.onForecastTabClick}
+      >
+        ${this.hass?.localize(
+          `ui.panel.lovelace.editor.card.weather-forecast.${type}`
+        ) || (type === "daily" ? "Daily" : "Hourly")}
+      </button>
+    `;
+
+    return html`<div class="wfc-forecast-tabs" role="tablist">
+      ${renderTab("daily", !isHourly)} ${renderTab("hourly", isHourly)}
+    </div>`;
+  }
+
+  private onForecastTabClick = (): void => {
+    this._toggleForecastView();
+
+    // The two forecasts share a scroll position, so start from the beginning.
+    requestAnimationFrame(() => {
+      const first = this.getCurrentForecast()[0];
+
+      if (first) {
+        this.scrollToForecastItem(first, "instant");
+      }
+    });
+  };
 
   private waitForLayout(): void {
     if (!this.isConnected) return;
