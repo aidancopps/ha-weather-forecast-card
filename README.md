@@ -128,6 +128,7 @@ The `current` object controls the display of current weather information and att
 | `attributes_layout`        | `string`                   | `default` | Layout of the attributes list. `default` is a full-width vertical list (icon + label + value, one per line). Long text values, such as a forecast description from a custom entity, wrap onto multiple lines. `compact` is a fixed two-column grid of icon + value chips: labels are dropped (kept as a hover tooltip), and the right column is mirrored so icons sit against both card edges.                                                              |
 | `layout`                   | `string`                   | `default` | `large` shows a big temperature, the condition and the feels like temperature beside a larger weather icon. |
 | `feels_like_entity`        | `string`                   | optional | Entity for the feels like temperature in the `large` layout. Defaults to the weather entity's `apparent_temperature`. |
+| `high_temperature_entity`, `low_temperature_entity` | `string` | optional | Entities for today's high and low. Set both to use them in place of the forecast, which isn't loaded when `show_forecast` is `false`. Has no effect when `secondary_info_attribute` is shown instead. |
 
 **Available attributes:**
 

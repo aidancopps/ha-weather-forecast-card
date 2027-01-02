@@ -128,6 +128,8 @@ export interface WeatherForecastCardCurrentConfig {
   attributes_layout?: CurrentWeatherAttributesLayout;
   layout?: CurrentWeatherLayout;
   feels_like_entity?: string;
+  high_temperature_entity?: string;
+  low_temperature_entity?: string;
   description_entity?: string;
   uv_protection_entity?: string;
 }

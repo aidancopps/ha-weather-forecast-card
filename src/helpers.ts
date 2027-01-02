@@ -312,8 +312,8 @@ const entityOf = (item: unknown): string | undefined => {
 
 /**
  * Collects the entity ids the card reads from `hass.states` beyond the primary
- * weather entity: the warnings, temperature, feels like, description
- * and UV sensors, the secondary info entity and any custom entities in `show_attributes`. Used to keep the
+ * weather entity: the warnings, temperature, feels like, high, low,
+ * description and UV sensors, the secondary info entity and any custom entities in `show_attributes`. Used to keep the
  * card reactive to those sensors (see `shouldUpdate`); the primary `entity` is
  * intentionally excluded because `hasConfigOrEntityChanged` already tracks it.
  */
@@ -333,6 +333,14 @@ export const getReferencedCurrentEntities = (
 
   if (current?.feels_like_entity) {
     ids.add(current.feels_like_entity);
+  }
+
+  if (current?.high_temperature_entity) {
+    ids.add(current.high_temperature_entity);
+  }
+
+  if (current?.low_temperature_entity) {
+    ids.add(current.low_temperature_entity);
   }
 
   if (current?.description_entity) {

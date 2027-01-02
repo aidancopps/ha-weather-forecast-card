@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { fixture } from "@open-wc/testing";
 import { html } from "lit";
 import { MockHass } from "./mocks/hass";
@@ -9,6 +9,10 @@ import { getUvProtectionWindow } from "../src/data/uv-protection";
 import { getReferencedCurrentEntities } from "../src/helpers";
 
 import "../src/index";
+
+// MockHass delivers forecasts after 100 ms. Let the last ones arrive before the
+// DOM is torn down, otherwise the card renders without a document.
+afterAll(() => new Promise((resolve) => setTimeout(resolve, 150)));
 
 const WARNING = {
   name: "Heavy Rain Warning - Orange",

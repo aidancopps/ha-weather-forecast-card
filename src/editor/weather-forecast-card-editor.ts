@@ -272,6 +272,20 @@ export class WeatherForecastCardEditor
         optional: true,
       },
       {
+        name: "current.high_temperature_entity",
+        selector: {
+          entity: { domain: "sensor", device_class: "temperature" },
+        },
+        optional: true,
+      },
+      {
+        name: "current.low_temperature_entity",
+        selector: {
+          entity: { domain: "sensor", device_class: "temperature" },
+        },
+        optional: true,
+      },
+      {
         name: "current.temperature_entity",
         selector: {
           entity: { domain: "sensor", device_class: "temperature" },
@@ -907,6 +921,10 @@ export class WeatherForecastCardEditor
         return "Current weather layout";
       case "current.feels_like_entity":
         return "Feels like temperature entity";
+      case "current.high_temperature_entity":
+        return "Today's high temperature entity";
+      case "current.low_temperature_entity":
+        return "Today's low temperature entity";
       case "forecast.default_chart_attribute":
         return "Default chart forecast attribute";
       case "forecast.hourly_group_size":
@@ -980,6 +998,9 @@ export class WeatherForecastCardEditor
         return "Shows tabs above the forecast to switch between daily and hourly, when both are available.";
       case "current.layout":
         return "Large shows a big temperature and weather icon, with the feels like temperature.";
+      case "current.high_temperature_entity":
+      case "current.low_temperature_entity":
+        return "Set both the high and the low to use them in place of the forecast, for example when the forecast is hidden.";
       case "current.feels_like_entity":
         return "Used by the large layout. Defaults to the weather entity's apparent temperature.";
       case "forecast.default_chart_attribute":
