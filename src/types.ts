@@ -81,6 +81,10 @@ export const CURRENT_WEATHER_ATTRIBUTES_LAYOUTS = [
 export type CurrentWeatherAttributesLayout =
   (typeof CURRENT_WEATHER_ATTRIBUTES_LAYOUTS)[number];
 
+export const CURRENT_WEATHER_LAYOUTS = ["default", "large"] as const;
+
+export type CurrentWeatherLayout = (typeof CURRENT_WEATHER_LAYOUTS)[number];
+
 export type WeatherEffect = (typeof WEATHER_EFFECTS)[number];
 
 export enum ForecastMode {
@@ -107,6 +111,7 @@ export interface WeatherForecastCardForecastConfig {
   use_color_thresholds?: boolean;
   temperature_precision?: number;
   show_attribute_selector?: boolean;
+  show_type_tabs?: boolean;
   default_chart_attribute?: ChartAttributes;
 }
 
@@ -121,6 +126,8 @@ export interface WeatherForecastCardCurrentConfig {
   secondary_info_attribute?: CurrentWeatherAttributes | CurrentWeatherAttributeConfig;
   temperature_entity?: string;
   attributes_layout?: CurrentWeatherAttributesLayout;
+  layout?: CurrentWeatherLayout;
+  feels_like_entity?: string;
   description_entity?: string;
   uv_protection_entity?: string;
 }

@@ -126,6 +126,8 @@ The `current` object controls the display of current weather information and att
 | `secondary_info_attribute` | `string`/`object`          | optional | Controls which secondary info is displayed below current temperature. Supports all available weather attributes. Can also be an object `{ name?, entity?, icon? }` to source the value from a custom entity (see [Custom Attributes](#custom-attributes); note that `label` is not rendered for secondary info). If not set, or if the given attribute is not available in the weather entity, it will default to temperature extrema (high/low) if available, if not available then `precipitation` and if precipitation isn't available then `humidity`. |
 | `temperature_precision`    | `number`                   | optional | Number of decimal places to display for temperature values (0-2). Applies to current temperature, high/low temperatures, and temperature-related attributes like dew point and apparent temperature.                                                                                                                                                       |
 | `attributes_layout`        | `string`                   | `default` | Layout of the attributes list. `default` is a full-width vertical list (icon + label + value, one per line). Long text values, such as a forecast description from a custom entity, wrap onto multiple lines. `compact` is a fixed two-column grid of icon + value chips: labels are dropped (kept as a hover tooltip), and the right column is mirrored so icons sit against both card edges.                                                              |
+| `layout`                   | `string`                   | `default` | `large` shows a big temperature, the condition and the feels like temperature beside a larger weather icon. |
+| `feels_like_entity`        | `string`                   | optional | Entity for the feels like temperature in the `large` layout. Defaults to the weather entity's `apparent_temperature`. |
 
 **Available attributes:**
 
@@ -239,6 +241,7 @@ current:
 | `temperature_precision`   | number  | optional                        | Number of decimal places to display for temperature values (0-2). Applies to forecast temperatures shown in `chart` mode. Due to the layout limitations, this setting is not affecting `simple` mode which uses fixed precision of `0`.                                               |
 | `use_color_thresholds`    | boolean | `true`                          | Replaces solid temperature lines with a gradient based on actual values when using forecast chart mode. Colors transition at fixed intervals: -10° (Cold), 0° (Freezing), 8° (Chilly), 18° (Mild), 26° (Warm), and 34° (Hot). These thresholds are specified in degrees Celsius (°C). |
 | `show_attribute_selector` | boolean | `false`                         | Displays a settings icon in the top-right corner of the chart for quick access to the attribute selector. The attribute selector is also accessible via hold action by default. See [Chart Attribute Selector](#chart-attribute-selector).                                            |
+| `show_type_tabs` | boolean | `false` | Shows Daily and Hourly tabs above the forecast, when both are available. |
 | `default_chart_attribute` | string  | `temperature_and_precipitation` | The weather attribute to display by default in chart mode. See [Chart Attribute Selector](#chart-attribute-selector) for available values.                                                                                                                                            |
 
 > [!IMPORTANT]
@@ -313,7 +316,7 @@ forecast:
 
 Set `warnings_entity` to show active weather warnings at the top of the card. Nothing is shown when there are none. Tap a warning to read its full text.
 
-The entity needs an `active_warnings` attribute with a list of warnings. Only `name` is required:
+The entity needs an `active_warnings` attribute with a list of warnings. Only `name` is required. An entity with just a `headline` attribute also works, but there is no full text to read:
 
 ```yaml
 active_warnings:

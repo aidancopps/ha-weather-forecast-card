@@ -14,6 +14,7 @@ import {
   CHART_ATTRIBUTES,
   CURRENT_WEATHER_ATTRIBUTES,
   CURRENT_WEATHER_ATTRIBUTES_LAYOUTS,
+  CURRENT_WEATHER_LAYOUTS,
   CurrentWeatherAttributes,
   CurrentWeatherAttributeConfig,
   ExtendedHomeAssistant,
@@ -251,6 +252,26 @@ export class WeatherForecastCardEditor
   private _currentWeatherSchema = (localize: LocalizeFunc): HaFormSchema[] =>
     [
       {
+        name: "current.layout",
+        default: "default",
+        optional: true,
+        selector: {
+          select: {
+            options: CURRENT_WEATHER_LAYOUTS.map((layout) => ({
+              value: layout,
+              label: capitalize(layout),
+            })),
+          },
+        },
+      },
+      {
+        name: "current.feels_like_entity",
+        selector: {
+          entity: { domain: "sensor", device_class: "temperature" },
+        },
+        optional: true,
+      },
+      {
         name: "current.temperature_entity",
         selector: {
           entity: { domain: "sensor", device_class: "temperature" },
@@ -409,6 +430,12 @@ export class WeatherForecastCardEditor
         name: "forecast.use_color_thresholds",
         selector: { boolean: {} },
         default: true,
+        optional: true,
+      },
+      {
+        name: "forecast.show_type_tabs",
+        selector: { boolean: {} },
+        default: false,
         optional: true,
       },
       {
@@ -874,6 +901,12 @@ export class WeatherForecastCardEditor
         return "Use color thresholds";
       case "forecast.show_attribute_selector":
         return "Show forecast attribute selector";
+      case "forecast.show_type_tabs":
+        return "Show daily and hourly tabs";
+      case "current.layout":
+        return "Current weather layout";
+      case "current.feels_like_entity":
+        return "Feels like temperature entity";
       case "forecast.default_chart_attribute":
         return "Default chart forecast attribute";
       case "forecast.hourly_group_size":
@@ -943,6 +976,12 @@ export class WeatherForecastCardEditor
         return "Replaces solid temperature lines with a gradient based on actual values when using forecast chart mode.";
       case "forecast.show_attribute_selector":
         return "When enabled and using chart mode, shows a selector above the forecast to choose which weather attribute to display.";
+      case "forecast.show_type_tabs":
+        return "Shows tabs above the forecast to switch between daily and hourly, when both are available.";
+      case "current.layout":
+        return "Large shows a big temperature and weather icon, with the feels like temperature.";
+      case "current.feels_like_entity":
+        return "Used by the large layout. Defaults to the weather entity's apparent temperature.";
       case "forecast.default_chart_attribute":
         return "The forecast attribute to visualize by default in chart mode.";
       case "forecast.hourly_group_size":
@@ -999,6 +1038,10 @@ export class WeatherForecastCardEditor
 
     if (newConfig?.forecast?.extra_attribute === "none") {
       delete newConfig.forecast.extra_attribute;
+    }
+
+    if (newConfig?.current?.layout === "default") {
+      delete newConfig.current.layout;
     }
 
     if (newConfig?.current?.attributes_layout === "default") {

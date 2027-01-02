@@ -22,6 +22,7 @@ import {
   formatCustomEntityAttributeValue,
   formatTemperature,
   formatWeatherEntityAttributeValue,
+  getWeatherUnit,
   WEATHER_ATTRIBUTE_ICON_MAP,
   WeatherEntity,
 } from "../data/weather";
@@ -78,7 +79,9 @@ export class WfcCurrentWeather extends LitElement {
     }
 
     const { state } = this.weatherEntity;
-    const currentTemperature = this.getTemperature();
+    const large = this.config.current?.layout === "large";
+    const currentTemperature = this.getTemperature(large);
+    const feelsLike = large ? this.getFeelsLike() : undefined;
     const secondaryInfo = this.getSecondaryWeatherAttribute();
     const isNightTime = this.isNightTime();
     const attributes = this.getConfiguredAttributes();
@@ -90,72 +93,110 @@ export class WfcCurrentWeather extends LitElement {
       this.config.name
     );
 
+    const icon = html`
+      <wfc-weather-condition-icon-provider
+        .config=${this.config}
+        .state=${state}
+        .isNightTime=${isNightTime}
+        .classes=${"wfc-current-icon"}
+      ></wfc-weather-condition-icon-provider>
+    `;
+    const temperature = currentTemperature !== null
+      ? html`
+          <div
+            class="wfc-current-temperature"
+            .actionHandler=${actionHandler({
+              stopPropagation: true,
+              hasHold: hasAction(
+                this.config.hold_action as ActionConfig
+              ),
+              hasDoubleClick: hasAction(
+                this.config.double_tap_action as ActionConfig
+              ),
+            })}
+            @action=${this.onAction}
+          >
+            ${currentTemperature}${large
+                ? html`<sup>${getWeatherUnit(
+                    this.hass,
+                    this.weatherEntity,
+                    "temperature"
+                  )}</sup>`
+                : nothing}
+          </div>
+        `
+      : nothing;
+    const secondary = secondaryInfo
+      ? html`
+          <div class="wfc-current-secondary-info">
+            ${secondaryInfo.stateObj
+              ? html`
+                  <ha-state-icon
+                    class="wfc-current-secondary-icon wfc-secondary"
+                    .hass=${this.hass}
+                    .stateObj=${secondaryInfo.stateObj}
+                    .icon=${secondaryInfo.icon}
+                  ></ha-state-icon>
+                `
+              : secondaryInfo.icon
+                ? html`
+                    <ha-attribute-icon
+                      class="wfc-current-secondary-icon wfc-secondary"
+                      .hass=${this.hass}
+                      .icon=${secondaryInfo.icon}
+                    ></ha-attribute-icon>
+                  `
+                : nothing}
+            <span class="wfc-current-secondary-value wfc-secondary"
+              >${secondaryInfo.value}</span
+            >
+          </div>
+        `
+      : nothing;
+
+    const conditions = large
+      ? html`
+          <div class="wfc-current-conditions wfc-large">
+            <div class="wfc-name-state">
+              ${name
+                ? html`<span class="wfc-name wfc-secondary">${name}</span>`
+                : nothing}
+              ${temperature}
+              <span class="wfc-current-state">
+                ${this.hass.formatEntityState(this.weatherEntity)}
+              </span>
+              <div class="wfc-current-details">
+                ${secondary}
+                ${feelsLike
+                  ? html`<span class="wfc-current-feels-like wfc-secondary"
+                      >Feels like ${feelsLike}</span
+                    >`
+                  : nothing}
+              </div>
+            </div>
+            ${icon}
+          </div>
+        `
+      : html`
+          <div class="wfc-current-conditions">
+            ${icon}
+            <div class="wfc-name-state">
+              <span class="wfc-current-state">
+                ${this.hass.formatEntityState(this.weatherEntity)}
+              </span>
+              ${name
+                ? html`<span class="wfc-name wfc-secondary">${name}</span>`
+                : nothing}
+            </div>
+            <div class="wfc-current-primary-secondary">
+              ${temperature} ${secondary}
+            </div>
+          </div>
+        `;
+
     return html`
       <div class="wfc-current-weather">
-        <div class="wfc-current-conditions">
-          <wfc-weather-condition-icon-provider
-            .config=${this.config}
-            .state=${state}
-            .isNightTime=${isNightTime}
-            .classes=${"wfc-current-icon"}
-          ></wfc-weather-condition-icon-provider>
-          <div class="wfc-name-state">
-            <span class="wfc-current-state">
-              ${this.hass.formatEntityState(this.weatherEntity)}
-            </span>
-            ${name
-              ? html`<span class="wfc-name wfc-secondary">${name}</span>`
-              : nothing}
-          </div>
-          <div class="wfc-current-primary-secondary">
-            ${currentTemperature !== null
-              ? html`
-                  <div
-                    class="wfc-current-temperature"
-                    .actionHandler=${actionHandler({
-                      stopPropagation: true,
-                      hasHold: hasAction(
-                        this.config.hold_action as ActionConfig
-                      ),
-                      hasDoubleClick: hasAction(
-                        this.config.double_tap_action as ActionConfig
-                      ),
-                    })}
-                    @action=${this.onAction}
-                  >
-                    ${currentTemperature}
-                  </div>
-                `
-              : nothing}
-            ${secondaryInfo
-              ? html`
-                  <div class="wfc-current-secondary-info">
-                    ${secondaryInfo.stateObj
-                      ? html`
-                          <ha-state-icon
-                            class="wfc-current-secondary-icon wfc-secondary"
-                            .hass=${this.hass}
-                            .stateObj=${secondaryInfo.stateObj}
-                            .icon=${secondaryInfo.icon}
-                          ></ha-state-icon>
-                        `
-                      : secondaryInfo.icon
-                        ? html`
-                            <ha-attribute-icon
-                              class="wfc-current-secondary-icon wfc-secondary"
-                              .hass=${this.hass}
-                              .icon=${secondaryInfo.icon}
-                            ></ha-attribute-icon>
-                          `
-                        : nothing}
-                    <span class="wfc-current-secondary-value wfc-secondary"
-                      >${secondaryInfo.value}</span
-                    >
-                  </div>
-                `
-              : nothing}
-          </div>
-        </div>
+        ${conditions}
         ${description
           ? html`<div class="wfc-current-description">${description}</div>`
           : nothing}
@@ -256,7 +297,23 @@ export class WfcCurrentWeather extends LitElement {
     handleAction(this, this.hass!, config, event.detail.action);
   };
 
-  private getTemperature(): string | null {
+  private getFeelsLike(): string | undefined {
+    const entityId = this.config.current?.feels_like_entity;
+    const value = entityId
+      ? this.hass.states[entityId]?.state
+      : this.weatherEntity.attributes.apparent_temperature;
+
+    return value != null && Number.isFinite(parseFloat(String(value)))
+      ? formatTemperature(
+          this.hass,
+          this.weatherEntity,
+          value,
+          this.config.current?.temperature_precision
+        )
+      : undefined;
+  }
+
+  private getTemperature(excludeUnit: boolean): string | null {
     const temperatureEntity = this.config.current?.temperature_entity;
     if (temperatureEntity) {
       const tempEntity = this.hass.states[temperatureEntity];
@@ -265,7 +322,8 @@ export class WfcCurrentWeather extends LitElement {
           this.hass,
           this.weatherEntity,
           tempEntity.state,
-          this.config.current?.temperature_precision
+          this.config.current?.temperature_precision,
+          excludeUnit
         );
       }
     }
@@ -275,7 +333,8 @@ export class WfcCurrentWeather extends LitElement {
         this.hass,
         this.weatherEntity,
         this.weatherEntity.attributes.temperature,
-        this.config.current?.temperature_precision
+        this.config.current?.temperature_precision,
+        excludeUnit
       );
     }
 
