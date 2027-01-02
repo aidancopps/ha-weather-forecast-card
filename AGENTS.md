@@ -81,5 +81,5 @@ Use **pnpm** exclusively.
 
 - **Workflows:**
   - `.github/workflows/build.yml`: Validates build and tests.
-  - `.github/workflows/release.yml`: Handles semantic versioning and publishing.
-- **Versioning:** Automated via semantic release. Do not manually bump version numbers in `package.json`.
+  - `.github/workflows/release.yml`: Runs `python-semantic-release` on every merge to `main`: versions, updates `CHANGELOG.md`, tags and publishes the built card. Only `feat`, `fix`, `perf` and breaking changes release.
+- **Versioning:** Automated via semantic release. Do not manually bump version numbers in `package.json` or edit `CHANGELOG.md`.

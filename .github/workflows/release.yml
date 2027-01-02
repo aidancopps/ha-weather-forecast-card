@@ -1,8 +1,9 @@
-# Manual release workflow
 name: Release
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 concurrency:
   group: release
@@ -19,104 +20,69 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      - name: Force correct release branch on workflow sha
+        run: git checkout -B ${{ github.ref_name }} ${{ github.sha }}
+
+      # Only works out the next version from the commits. Nothing is released when
+      # there are no feat, fix, perf or breaking commits since the last release.
+      - name: Get next version
+        id: version_check
+        uses: python-semantic-release/python-semantic-release@v10.7.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          commit: false
+          tag: false
+          push: false
+          changelog: false
+          vcs_release: false
+          build: false
 
       - name: Install pnpm
+        if: steps.version_check.outputs.released == 'true'
         uses: pnpm/action-setup@v6
-        with:
-          run_install: false
 
       - name: Use Node.js 24
+        if: steps.version_check.outputs.released == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
 
       - name: Install dependencies
+        if: steps.version_check.outputs.released == 'true'
         run: pnpm install --frozen-lockfile
 
-      - name: Prepare release version
-        id: version_check
+      # The version is part of the build, and semantic release commits staged files.
+      - name: Update package.json with new version
+        if: steps.version_check.outputs.released == 'true'
         run: |
-          node -e '
-            const fs = require("fs");
-            const pkg = require("./package.json");
+          npm pkg set version="${{ steps.version_check.outputs.version }}"
+          git add package.json
 
-            if (!pkg.version.endsWith("-devel")) {
-              console.error(`Error: Version ${pkg.version} does not have -devel suffix.`);
-              process.exit(1);
-            }
-
-            const newVersion = pkg.version.replace(/-devel$/, "");
-            pkg.version = newVersion;
-            fs.writeFileSync("./package.json", JSON.stringify(pkg, null, 2) + "\n");
-
-            console.log(`RELEASE_VERSION=v${newVersion}`);
-
-            if (!process.env.GITHUB_OUTPUT) {
-              console.error("GITHUB_OUTPUT is not defined");
-              process.exit(1);
-            }
-
-            // Detect if this is a release candidate (pre-release)
-            const isPreRelease = newVersion.includes("-rc");
-
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `VERSION=v${newVersion}\n`);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `IS_PRERELEASE=${isPreRelease}\n`);
-            console.log(`IS_PRERELEASE=${isPreRelease}`);
-          '
-
-      - name: Build
-        run: pnpm run build
-
-      - name: Tag release
+      # Before the release, so that a failure leaves no tag or release behind.
+      - name: Lint, build and test
+        if: steps.version_check.outputs.released == 'true'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          pnpm run lint
+          pnpm run build
+          pnpm run test
 
-          git commit -am "chore: release ${{ steps.version_check.outputs.VERSION }}"
-          git tag ${{ steps.version_check.outputs.VERSION }}
-          git push origin HEAD --follow-tags
-
-      - name: Create release
-        uses: softprops/action-gh-release@v3
+      - name: Run semantic release
+        id: release
+        if: steps.version_check.outputs.released == 'true'
+        uses: python-semantic-release/python-semantic-release@v10.7.0
         with:
-          tag_name: ${{ steps.version_check.outputs.VERSION }}
-          files: dist/weather-forecast-card.js
-          generate_release_notes: true
-          prerelease: ${{ steps.version_check.outputs.IS_PRERELEASE == 'true' }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          commit: true
+          tag: true
+          push: true
+          build: false
 
-      - name: Bump to next development version
-        run: |
-          node -e '
-            const fs = require("fs");
-            const pkg = require("./package.json");
-
-            let nextVersion;
-
-            // Check if current version is a release candidate
-            const rcMatch = pkg.version.match(/^(\d+)\.(\d+)\.(\d+)-rc\.(\d+)$/);
-            
-            if (rcMatch) {
-              // For RC versions, increment the RC number
-              const [, major, minor, patch, rc] = rcMatch;
-              const nextRc = parseInt(rc, 10) + 1;
-              nextVersion = `${major}.${minor}.${patch}-rc.${nextRc}-devel`;
-              console.log("Incrementing RC version");
-            } else {
-              // For regular releases, bump minor version
-              const parts = pkg.version.split(".").map(Number);
-              parts[1] += 1;
-              parts[2] = 0;
-              nextVersion = parts.join(".") + "-devel";
-              console.log("Bumping minor version");
-            }
-
-            pkg.version = nextVersion;
-            fs.writeFileSync("./package.json", JSON.stringify(pkg, null, 2) + "\n");
-            console.log("Next version will be:", nextVersion);
-          '
-
-      - name: Commit next development version
-        run: |
-          git commit -am "chore: prepare for next development iteration"
-          git push origin HEAD
+      - name: Upload card to GitHub release
+        if: steps.release.outputs.released == 'true'
+        uses: python-semantic-release/publish-action@v10.7.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          tag: ${{ steps.release.outputs.tag }}
